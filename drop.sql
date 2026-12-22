@@ -35,4 +35,19 @@ drop table if exists dbo.deliveryMethods;
 drop table if exists dbo.paymentMethods;
 drop table if exists dbo.paymentStatuses;
 drop table if exists dbo.orderStatuses;
-GO
+
+
+drop view if exists dbo.v_dailyCapacity;
+drop view if exists dbo.v_employeeDailyLoad;
+drop view if exists dbo.v_productionProgress;
+drop view if exists dbo.v_productionProgress;
+drop view if exists dbo.v_ordersWithDeadline;
+drop view if exists dbo.v_ordersWithDeadline;
+drop view if exists dbo.v_stockOverview;
+drop view if exists dbo.v_complaintsOverview;
+drop view if exists dbo.v_customersOrderHistory;
+drop view if exists dbo.v_productionOverview;
+drop view if exists dbo.v_availableForSale;
+drop view if exists dbo.v_orderProductionCosts;
+
+
