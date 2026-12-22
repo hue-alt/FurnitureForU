@@ -71,9 +71,9 @@ furniture_models = ("Oslo", "Kraków", "Nord", "Vega", "Luka", "Tatra", "Vistula
 furniture_names = [f"{subcategories[subcategory_index]} {fake.random_element(furniture_models)} {fake.random_element(furniture_materials)} {product_number + 1}" for product_number, subcategory_index in enumerate(product_subcategory_indexes)]
 product_prices = [fake.pyfloat(right_digits=2, min_value=100, max_value=12000) for _ in range(1000)]
 production_hours = [fake.pyfloat(right_digits=2, min_value=1.5, max_value=80) for _ in range(1000)]
-reserved_counts = [fake.random_int(min=0, max=30) for _ in range(1000)]
+stock_quantities = [fake.random_int(min=0, max=80) for _ in range(1000)]
+reserved_counts = [fake.random_int(min=0, max=min(30, stock_quantity)) for stock_quantity in stock_quantities]
 min_product_counts = [fake.random_int(min=0, max=20) for _ in range(1000)]
-delivery_days = [fake.random_int(min=1, max=21) for _ in range(1000)]
 products_available = [fake.boolean(90) for _ in range(1000)]
 
 #4 - rabaty i zamówienia
@@ -101,6 +101,7 @@ delivery_dates = [ship_date + timedelta(days=fake.random_int(min=1, max=7)) if s
 plan_quantities = [fake.random_int(min=1, max=20) for _ in range(1000)]
 plan_start_dates = [order_date + timedelta(days=fake.random_int(min=1, max=7)) for order_date in order_dates]
 plan_end_dates = [plan_start_date + timedelta(days=fake.random_int(min=2, max=20)) for plan_start_date in plan_start_dates]
+plan_actual_end_dates = [max(plan_start_date, plan_end_date + timedelta(days=fake.random_int(min=-2, max=5))) for plan_start_date, plan_end_date in zip(plan_start_dates, plan_end_dates)]
 schedule_plan_indexes = []
 schedule_employee_indexes = []
 schedule_work_dates = []
