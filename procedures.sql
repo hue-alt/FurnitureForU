@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.usp_RegisterPayment
+CREATE OR ALTER PROCEDURE dbo.usp_RegisterPayment
     @orderId int,
     @paidAmount decimal(10,2),
     @paymentMethodName nvarchar(100) = NULL,
