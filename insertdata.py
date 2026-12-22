@@ -31,7 +31,7 @@ for product_index in range(1000):
         """
         INSERT INTO products (
             subCategoryId, furnitureName, furniturePrice, productionTimeInHours,
-            numOfReserved, minimalAmount, deliveryTimeInDays, isAvailableForSale
+            numOfReserved, minimalAmount, stockQuantity, isAvailableForSale
         )
         OUTPUT INSERTED.Id
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -42,7 +42,7 @@ for product_index in range(1000):
         fakedata.production_hours[product_index],
         fakedata.reserved_counts[product_index],
         fakedata.min_product_counts[product_index],
-        fakedata.delivery_days[product_index],
+        fakedata.stock_quantities[product_index],
         fakedata.products_available[product_index],
     )
     product_ids.append(cursor.fetchval())
@@ -211,14 +211,16 @@ for plan_index in range(1000):
     order_item_id = first_order_item_ids[plan_index] if has_order_item else None
     product_id = first_order_item_product_ids[plan_index] if has_order_item else random.choice(product_ids)
     production_status_id = 3 if fakedata.ship_dates[plan_index] is not None else random.choice((1, 2, 3))
+    actual_end_date = fakedata.plan_actual_end_dates[plan_index] if production_status_id == 3 else None
     cursor.execute(
         """
-        INSERT INTO productionPlan (productId, orderItemId, quantity, startDate, plannedEndDate, productionStatusId)
+        INSERT INTO productionPlan (productId, orderItemId, quantity, startDate, plannedEndDate, actualEndDate, productionStatusId)
         OUTPUT INSERTED.Id
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
         product_id, order_item_id, fakedata.plan_quantities[plan_index],
-        fakedata.plan_start_dates[plan_index], fakedata.plan_end_dates[plan_index], production_status_id,
+        fakedata.plan_start_dates[plan_index], fakedata.plan_end_dates[plan_index],
+        actual_end_date, production_status_id,
     )
     plan_ids.append(cursor.fetchval())
 

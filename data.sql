@@ -17,10 +17,10 @@ insert into paymentStatuses (code, statusName) values
 
 insert into paymentMethods (methodName) values (N'BLIK'), (N'Karta'), (N'Przelew');
 
-insert into deliveryMethods (code, methodName) values
-	('KURIER', N'Kurier gabarytowy'),
-	('TRANSP', N'Transport firmowy'),
-	('ODBIOR', N'Odbiór osobisty');
+insert into deliveryMethods (code, methodName, deliveryTimeInDays) values
+	('KURIER', N'Kurier gabarytowy', 2),
+	('TRANSP', N'Transport firmowy', 3),
+	('ODBIOR', N'Odbiór osobisty', 0);
 
 insert into shipStatuses (code, statusName) values
 	('PRZYG', N'Przygotowywana'),
