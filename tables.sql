@@ -1,6 +1,8 @@
 ﻿USE FurnitureForU;
 GO
 
+IF OBJECT_ID('dbo.orderStatuses', 'U') IS NULL
+BEGIN
 create table orderStatuses (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
@@ -8,7 +10,10 @@ create table orderStatuses (
 	statusName nvarchar(100) not null unique,
 	check (len(trim(statusName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.paymentStatuses', 'U') IS NULL
+BEGIN
 create table paymentStatuses (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
@@ -16,21 +21,32 @@ create table paymentStatuses (
 	statusName nvarchar(100) not null unique,
 	check (len(trim(statusName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.paymentMethods', 'U') IS NULL
+BEGIN
 create table paymentMethods (
 	Id int identity(1,1) primary key,
 	methodName nvarchar(100) not null unique,
 	check (len(trim(methodName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.deliveryMethods', 'U') IS NULL
+BEGIN
 create table deliveryMethods (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
 	check (len(code) > 0 and code collate Latin1_General_BIN not like '%[^A-Z0-9_]%'),
 	methodName nvarchar(100) not null unique,
-	check (len(trim(methodName)) > 0)
+	check (len(trim(methodName)) > 0),
+	deliveryTimeInDays int not null,
+	check (deliveryTimeInDays >= 0)
 );
+END
 
+IF OBJECT_ID('dbo.shipStatuses', 'U') IS NULL
+BEGIN
 create table shipStatuses (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
@@ -38,7 +54,10 @@ create table shipStatuses (
 	statusName nvarchar(100) not null unique,
 	check (len(trim(statusName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.productionStatuses', 'U') IS NULL
+BEGIN
 create table productionStatuses (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
@@ -46,7 +65,10 @@ create table productionStatuses (
 	statusName nvarchar(50) not null unique,
 	check (len(trim(statusName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.complaintStatuses', 'U') IS NULL
+BEGIN
 create table complaintStatuses (
 	Id int identity(1,1) primary key,
 	code varchar(10) not null unique,
@@ -54,20 +76,29 @@ create table complaintStatuses (
 	statusName nvarchar(50) not null unique,
 	check (len(trim(statusName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.categories', 'U') IS NULL
+BEGIN
 create table categories (
 	Id int identity(1,1) primary key,
 	groupName nvarchar(50) not null,
 	check (len(trim(groupName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.subCategories', 'U') IS NULL
+BEGIN
 create table subCategories (
 	Id int identity(1,1) primary key,
 	groupId int not null references categories(Id),
 	subCategoryName nvarchar(50) unique not null,
 	check (len(trim(subCategoryName)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.products', 'U') IS NULL
+BEGIN
 create table products (
 	Id int identity(1,1) primary key,
 	subCategoryId int not null references subCategories(Id),
@@ -81,11 +112,14 @@ create table products (
 	check (numOfReserved >= 0),
 	minimalAmount int not null,
 	check (minimalAmount >= 0),
-	deliveryTimeInDays int not null,
-	check (deliveryTimeInDays >= 0),
+	stockQuantity int not null,
+	check(stockQuantity >= 0 and numOfReserved <= stockQuantity),
 	isAvailableForSale bit not null default 1
 );
+END
 
+IF OBJECT_ID('dbo.employees', 'U') IS NULL
+BEGIN
 create table employees (
 	Id int identity(1,1) primary key,
 	firstName nvarchar(100) not null,
@@ -103,16 +137,22 @@ create table employees (
 	hourlyRate decimal(10,2) not null,
 	check (hourlyRate > 0),
 	maxHoursDaily decimal(4,2) default 8.00 not null,
-	check (maxHoursDaily > 0 and maxHoursDaily <= 24),
+	check (maxHoursDaily > 0 and maxHoursDaily <= 12),
 	isEmployed bit default 1 not null
 );
+END
 
+IF OBJECT_ID('dbo.workCalendar', 'U') IS NULL
+BEGIN
 create table workCalendar (
 	workDate date primary key,
 	isWorkingDay bit not null default 1,
 	note nvarchar(100) null
 );
+END
 
+IF OBJECT_ID('dbo.employeeAbsences', 'U') IS NULL
+BEGIN
 create table employeeAbsences (
 	Id int identity(1,1) primary key,
 	employeeId int not null references employees(Id),
@@ -122,7 +162,10 @@ create table employeeAbsences (
 	reason nvarchar(100) not null,
 	check (len(trim(reason)) > 0)
 );
+END
 
+IF OBJECT_ID('dbo.customers', 'U') IS NULL
+BEGIN
 create table customers (
 	Id int identity(1,1) primary key,
 	customerType nvarchar(20) not null,
@@ -149,7 +192,10 @@ create table customers (
 		(customerType = N'Firma' and companyName is not null and nip is not null and firstName is null and lastName is null)
 	)
 );
+END
 
+IF OBJECT_ID('dbo.discounts', 'U') IS NULL
+BEGIN
 create table discounts (
 	Id int identity(1,1) primary key,
 	discountType nvarchar(100) unique not null,
@@ -160,7 +206,10 @@ create table discounts (
 	check (discountInPercent > 0 and discountInPercent <= 99.99),
 	isAvailable bit default 1 not null
 );
+END
 
+IF OBJECT_ID('dbo.orders', 'U') IS NULL
+BEGIN
 create table orders (
 	Id int identity(1,1) primary key,
 	customerId int not null references customers(Id),
@@ -173,7 +222,10 @@ create table orders (
 	check ((extraServiceIncluded = 0 and extraServicePrice = 0) or (extraServiceIncluded = 1 and extraServicePrice >= 0)),
 	orderStatusId int not null references orderStatuses(Id)
 );
+END
 
+IF OBJECT_ID('dbo.orderItems', 'U') IS NULL
+BEGIN
 create table orderItems (
 	Id int identity(1,1) primary key,
 	orderId int not null references orders(Id),
@@ -184,7 +236,10 @@ create table orderItems (
 	unitPrice decimal(10, 2) not null,
 	check (unitPrice > 0)
 );
+END
 
+IF OBJECT_ID('dbo.payments', 'U') IS NULL
+BEGIN
 create table payments (
 	Id int identity(1,1) primary key,
 	orderId int not null references orders(Id),
@@ -194,7 +249,10 @@ create table payments (
 	paymentDate date default getDate(),
 	paymentMethodId int not null references paymentMethods(Id)
 );
+END
 
+IF OBJECT_ID('dbo.shippingStatus', 'U') IS NULL
+BEGIN
 create table shippingStatus (
 	Id int identity(1,1) primary key,
 	orderId int not null unique references orders(Id),
@@ -208,7 +266,10 @@ create table shippingStatus (
 	check (deliverDate is null or (shipDate is not null and deliverDate >= shipDate)),
 	shipStatusId int not null references shipStatuses(Id)
 );
+END
 
+IF OBJECT_ID('dbo.productionPlan', 'U') IS NULL
+BEGIN
 create table productionPlan (
 	Id int identity(1,1) primary key,
 	productId int not null references products(Id),
@@ -217,10 +278,14 @@ create table productionPlan (
 	check (quantity > 0),
 	startDate date not null,
 	plannedEndDate date not null,
-	check (plannedEndDate >= startDate),
+	actualEndDate date null,
+	check (plannedEndDate >= startDate and (actualEndDate is null or actualEndDate >= startDate)),
 	productionStatusId int not null references productionStatuses(Id)
 );
+END
 
+IF OBJECT_ID('dbo.productionSchedule', 'U') IS NULL
+BEGIN
 create table productionSchedule (
 	Id int identity(1,1) primary key,
 	productionPlanId int not null references productionPlan(Id),
@@ -228,11 +293,14 @@ create table productionSchedule (
 	workDate date not null references workCalendar(workDate),
 	unique (productionPlanId, employeeId, workDate),
 	plannedHours decimal(4,2) not null,
-	check (plannedHours > 0 and plannedHours <= 24),
+	check (plannedHours > 0 and plannedHours <= 12),
 	workedHours decimal(4,2) null,
-	check (workedHours is null or (workedHours >= 0 and workedHours <= 24))
+	check (workedHours is null or (workedHours >= 0 and workedHours <= 12))
 );
+END
 
+IF OBJECT_ID('dbo.complaints', 'U') IS NULL
+BEGIN
 create table complaints (
 	Id int identity(1,1) primary key,
 	orderItemId int not null references orderItems(Id),
@@ -243,4 +311,5 @@ create table complaints (
 	verdict nvarchar(100) null,
 	check (verdict is null or len(trim(verdict)) > 0)
 );
+END
 GO
