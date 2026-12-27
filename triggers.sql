@@ -89,7 +89,7 @@ end;
 GO
 
 --blokujemy anulowanie zamówienia jezeli zostało ono opłacone
-create or alter trigger block_cancel_if_paid
+create or alter trigger trg_block_cancel_if_paid
 on orders
 after insert, update
 as

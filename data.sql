@@ -13,7 +13,8 @@ insert into orderStatuses (code, statusName) values
 insert into paymentStatuses (code, statusName) values
 	('OCZ',  N'Oczekująca'),
 	('ZAKS', N'Zaksięgowana'),
-	('ODRZ', N'Odrzucona');
+	('ODRZ', N'Odrzucona'),
+	('ZWROT',N'Zwrócona');
 
 insert into paymentMethods (methodName) values (N'BLIK'), (N'Karta'), (N'Przelew');
 

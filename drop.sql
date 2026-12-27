@@ -3,6 +3,7 @@ GO
 
 drop trigger if exists dbo.trg_productionSchedule_check;
 drop trigger if exists dbo.trg_shippingStatus_requirePayment;
+drop trigger if exists dbo.trg_block_cancel_if_paid;
 GO
 
 drop view if exists dbo.v_dailyCapacity;
