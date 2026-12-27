@@ -29,22 +29,27 @@ from (
 create or alter view v_dailyCapacity as
 with maxi as(
 	select sum(maxHoursDaily) as suma_wszystkich from employees
-	where isEmployed = 1 and position in ('Stolarz', 'Tapicer', 'Lakiernik', N'Montażysta')
+	where isEmployed = 1 and position in (N'Stolarz', N'Tapicer', N'Lakiernik', N'Montażysta')
 ),
 
 unavailable as(
-	select workDate as dzienroboczy, sum(maxHoursDaily) as suma_niedostepnych from employees
-	join employeeAbsences on employees.Id = employeeId
-	join workCalendar on workDate between dateFrom and dateTo 
-	where isEmployed = 1 and isWorkingDay = 1 and position in ('Stolarz', 'Tapicer', 'Lakiernik', N'Montażysta') 
-	group by workDate
+	select dzienroboczy, sum(maxHoursDaily) as suma_niedostepnych
+	from (
+		select distinct workDate as dzienroboczy, employees.Id, maxHoursDaily from employees
+		join employeeAbsences on employees.Id = employeeId
+		join workCalendar on workDate between dateFrom and dateTo
+		where isEmployed = 1 and isWorkingDay = 1 and position in (N'Stolarz', N'Tapicer', N'Lakiernik', N'Montażysta')
+	) unikalne_nieobecnosci
+	group by dzienroboczy
 ),
 
 planned as (
 	select workDate, sum(plannedHours) as suma_zaplanowanych from productionSchedule
+	join employees on employees.Id = employeeId
 	join productionPlan on productionPlan.Id = productionPlanId
 	join productionStatuses on productionStatuses.Id = productionStatusId
 	where code <> 'ANUL'
+	  and position in (N'Stolarz', N'Tapicer', N'Lakiernik', N'Montażysta')
 	group by workDate
 )
 
@@ -158,13 +163,13 @@ create or alter view v_ordersWithDeadline as
 		having stockQuantity + sum(case when productionStatuses.code <> 'ANUL' then productionPlan.quantity else 0 end) < orderItems.quantity
 	)
 
-	select * from lateDate
+	select *, N'Produkcja po terminie dostawy' as powod from lateDate
 	union
-	select * from lateInProduction
+	select *, N'Opóźniona produkcja' as powod from lateInProduction
 	union
-	select * from toSmallAmountofHours
+	select *, N'Za mało zaplanowanych godzin' as powod from toSmallAmountofHours
 	union
-	select * from toFewProducts;
+	select *, N'Za mało produktów' as powod from toFewProducts;
 GO
 
 
@@ -227,7 +232,8 @@ GO
 --widok z produktami dostepnymi do sprzedazy - na stanie i nie zarezerwowane w zamowieniach
 create or alter view v_availableForSale as
 	select products.Id, furnitureName, stockQuantity, furniturePrice, stockQuantity - numOfReserved as dostepne_sztuki from products
-	where isAvailableForSale = 1;
+	where isAvailableForSale = 1
+	  and stockQuantity - numOfReserved > 0;
 GO
 
 --koszty produkcji zlecenia
