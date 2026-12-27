@@ -113,11 +113,14 @@ used_schedule_keys = set()
 for plan_index in range(1000):
     plan_start_date = plan_start_dates[plan_index]
     plan_end_date = plan_end_dates[plan_index]
+    workdays = [
+        plan_start_date + timedelta(days=d)
+        for d in range((plan_end_date - plan_start_date).days + 1)
+        if (plan_start_date + timedelta(days=d)).weekday() < 5
+    ]
     while True:
         employee_index = fake.random_element(active_employees)
-        work_date = fake.date_between(plan_start_date, plan_end_date)
-        if work_date.weekday() >= 5:
-            continue
+        work_date = fake.random_element(workdays)
         on_leave = False
         for absence_start, absence_end in employee_absences.get(employee_index, ()):
             if absence_start <= work_date <= absence_end:
